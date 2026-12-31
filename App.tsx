@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import Papa from 'papaparse';
-import { search, type Company } from './search/search';
+import { search, understand, type Company } from './search/search';
 
 const SIZE = 20;
 const date = (s: string) => new Date(s + 'T00:00:00').toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
@@ -36,6 +36,7 @@ export default function App() {
   }, [q, state, status, sort, page, open]);
 
   const found = useMemo(() => search(all, q), [all, q]);
+  const read = useMemo(() => understand(all, q), [all, q]);
   const rows = useMemo(() => {
     const list = found.filter(h => (!state || h.company.state === state) && (!status || h.company.status === status));
     if (sort === 'best' && q.trim()) return list;
@@ -83,6 +84,8 @@ export default function App() {
           </label>
           <button onClick={clear}>Clear filters</button>
         </div>
+
+        {(read.state || read.status) && <p>From your search: {[read.status, read.state].filter(Boolean).join(', ')}</p>}
 
         {error ? <p role="alert">The company list could not load. Refresh the page.</p>
         : !all.length ? <p>Loading companies…</p>

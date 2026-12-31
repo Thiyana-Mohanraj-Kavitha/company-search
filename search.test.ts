@@ -21,3 +21,13 @@ test('bad input is safe', () => {
   expect(search(all, '@#$%')).toEqual([]);
   expect(search(all, 'z'.repeat(5000))).toEqual([]);
 });
+
+test('extra words and capitals are ignored', () =>
+  expect(search(all, 'DEVGIRI chemicals Companies')[0].company.name).toBe('Devgiri Chemicals Private Limited'));
+test('status and state can be typed, with typos', () => {
+  const hits = search(all, 'actve devgri chemicals in tamilnadu');
+  expect(hits.length).toBeGreaterThan(0);
+  expect(hits.every(h => h.company.status === 'Active' && h.company.state === 'Tamil Nadu')).toBe(true);
+});
+test('filters alone work', () =>
+  expect(search(all, 'struck off companies').length).toBe(85));
